@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Love Flow Pilates</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage:       #5c8775;
+    --sage-light: #b9d0c4;
+    --sage-dark:  #3d5c4f;
+    --gold:       #c9a24c;
+    --gold-light: #f0e0b0;
+    --red:        #b85040;
+    --red-light:  rgba(184,80,64,.1);
+    --ink:        #1a1a18;
+    --ink-dim:    #6b6b60;
+    --paper:      #faf8f4;
+    --bg:         #f3f0e8;
+    --line:       rgba(0,0,0,.1);
+    --white:      #ffffff;
+    --shadow:     0 2px 16px rgba(0,0,0,.08);
+    --shadow-lg:  0 8px 32px rgba(0,0,0,.12);
+    --r:          14px;
+    --f-display:  'Cormorant Garamond', Georgia, serif;
+    --f-body:     'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--f-body);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 240px;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform .3s;
+  }
+  .sidebar-brand {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .sidebar-brand-name {
+    font-family: var(--f-display);
+    font-size: 20px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .sidebar-brand-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.3);
+    padding: 12px 12px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: rgba(255,255,255,.6);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all .15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .nav-item.active { background: var(--sage); color: #fff; font-weight: 500; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-size: 12px;
+    color: rgba(255,255,255,.3);
+    text-align: center;
+  }
+
+  /* ── Main ── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── Topbar ── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title {
+    font-family: var(--f-display);
+    font-size: 22px;
+    font-weight: 500;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-family: var(--f-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+  }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-primary { background: var(--sage); color: #fff; }
+  .btn-primary:hover { background: var(--sage-dark); }
+  .btn-ghost { background: none; border: 1.5px solid var(--line); color: var(--ink-dim); }
+  .btn-ghost:hover { border-color: var(--sage); color: var(--sage); }
+  .btn-danger { background: var(--red-light); color: var(--red); border: 1.5px solid rgba(184,80,64,.2); }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-gold:hover { background: #b88d30; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+
+  /* ── Content ── */
+  .content { padding: 28px; flex: 1; }
+
+  /* ── Stats ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--r);
+    padding: 20px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 8px; }
+  .stat-value { font-family: var(--f-display); font-size: 36px; font-weight: 500; line-height: 1; color: var(--ink); }
+  .stat-sub { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
+  .stat-card.green .stat-value { color: var(--sage); }
+  .stat-card.gold .stat-value { color: var(--gold); }
+  .stat-card.red .stat-value { color: var(--red); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--r);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-body { padding: 0; }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-bar input, .filter-bar select {
+    height: 36px;
+    padding: 0 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    font-family: var(--f-body);
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+  }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--sage); }
+  .filter-bar input { width: 200px; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--line); transition: background .1s; }
+  tbody tr:hover { background: var(--paper); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 12px 16px; vertical-align: middle; }
+  .td-code { font-size: 12px; font-weight: 600; color: var(--sage); letter-spacing: .04em; font-family: monospace; }
+  .td-name { font-weight: 500; }
+  .td-dim { color: var(--ink-dim); font-size: 12px; }
+
+  /* ── Status badge ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .badge-pending  { background: rgba(201,162,76,.15); color: #8a6a1a; }
+  .badge-pending .badge-dot { background: var(--gold); }
+  .badge-confirmed { background: rgba(92,135,117,.12); color: var(--sage-dark); }
+  .badge-confirmed .badge-dot { background: var(--sage); }
+  .badge-cancelled { background: rgba(184,80,64,.1); color: var(--red); }
+  .badge-cancelled .badge-dot { background: var(--red); }
+  .badge-lunas { background: rgba(37,99,235,.1); color: #1d4ed8; }
+  .badge-lunas .badge-dot { background: #3b82f6; }
+
+  /* ── Action buttons in table ── */
+  .row-actions { display: flex; gap: 6px; }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-dim);
+  }
+  .empty svg { width: 40px; height: 40px; opacity: .3; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: var(--white);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform: scale(.95) translateY(10px); } to { opacity:1; transform: scale(1) translateY(0); } }
+  .modal-header {
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-family: var(--f-display); font-size: 22px; font-weight: 500; }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-dim);
+    font-size: 18px;
+    transition: all .15s;
+  }
+  .modal-close:hover { background: var(--red-light); color: var(--red); }
+  .modal-body { padding: 20px 24px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── Form ── */
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-family: var(--f-body);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--sage); background: var(--white); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ── Toast ── */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn .2s ease;
+    min-width: 240px;
+  }
+  @keyframes toastIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+  .toast-success { background: var(--sage); color: #fff; }
+  .toast-error   { background: var(--red);  color: #fff; }
+  .toast-info    { background: var(--ink);  color: #fff; }
+
+  /* ── Loading ── */
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--line); border-top-color: var(--sage); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); padding: 0 20px; }
+  .tab {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-dim);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all .15s;
+  }
+  .tab:hover { color: var(--sage); }
+  .tab.active { color: var(--sage); border-bottom-color: var(--sage); }
+
+  /* ── Mobile ── */
+  .hamburger { display: none; }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; background: none; cursor: pointer; color: var(--ink); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .content { padding: 16px; }
+  }
+
+  /* ── Page sections ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Login ── */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .login-logo { font-family: var(--f-display); font-size: 28px; font-weight: 500; color: var(--sage); margin-bottom: 4px; }
+  .login-sub { font-size: 13px; color: var(--ink-dim); margin-bottom: 32px; }
+  .login-card .form-group { text-align: left; }
+  .login-card .btn { width: 100%; justify-content: center; padding: 12px; font-size: 14px; margin-top: 8px; }
+
+  /* ── Slot grid untuk input manual ── */
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+  .slot-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    transition: all .15s;
+  }
+  .slot-btn:hover { border-color: var(--sage); background: rgba(92,135,117,.06); }
+  .slot-btn.selected { border-color: var(--sage); background: var(--sage); color: #fff; }
+  .slot-btn.full { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+  .slot-btn small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; opacity: .7; }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 99;
+  }
+  .sidebar-overlay.open { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ── Login screen ── -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">Love Flow Pilates</div>
+      <div class="login-sub">Admin Panel</div>
+      <div class="form-group">
+        <label>Password Admin</label>
+        <input type="password" id="login-pass" placeholder="Masukkan password" onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Masuk</button>
+      <div id="login-err" style="color:#b85040;font-size:12px;margin-top:10px;display:none;">Password salah.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Admin layout ── -->
+<div id="admin-layout" style="display:none;">
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-brand" style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--sage);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C9 3 6.5 5.5 6.5 8.5C6.5 12.5 12 20 12 20C12 20 17.5 12.5 17.5 8.5C17.5 5.5 15 3 12 3Z" fill="rgba(255,255,255,0.9)"/>
+            <circle cx="12" cy="9" r="2" fill="rgba(92,135,117,0.8)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sidebar-brand-name">Love Flow Pilates</div>
+          <div class="sidebar-brand-sub">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Menu</div>
+        <button class="nav-item active" onclick="showPage('reservations')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Reservasi
+          <span class="nav-badge" id="badge-pending">0</span>
+        </button>
+        <button class="nav-item" onclick="showPage('add')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          Input Manual
+        </button>
+        <button class="nav-item" onclick="showPage('schedule')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Jadwal Hari Ini
+        </button>
+        <button class="nav-item" onclick="showPage('members')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Member &amp; Credit
+          <span class="nav-badge" id="badge-expiring" style="display:none;background:#b85040;">!</span>
+        </button>
+        <div class="nav-section-label" style="margin-top:8px">Pengaturan</div>
+        <button class="nav-item" onclick="showPage('slots')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Kelola Slot Jam
+        </button>
+        <button class="nav-item" onclick="showPage('closed')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/></svg>
+          Tanggal Tutup
+        </button>
+        <button class="nav-item" onclick="showPage('pricing')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          Harga &amp; Promo
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button onclick="doLogout()" style="background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:12px;">Keluar</button>
+      </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="hamburger" onclick="toggleSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-title" id="page-title">Reservasi</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" onclick="loadAll()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+            Refresh
+          </button>
+          <button class="btn btn-primary" onclick="showPage('add')">+ Input Manual</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ── RESERVATIONS PAGE ── -->
+        <div class="page active" id="page-reservations">
+          <!-- Stats -->
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card"><div class="stat-label">Total Booking</div><div class="stat-value" id="stat-total">-</div><div class="stat-sub">Semua waktu</div></div>
+            <div class="stat-card gold"><div class="stat-label">Pending</div><div class="stat-value" id="stat-pending">-</div><div class="stat-sub">Perlu konfirmasi</div></div>
+            <div class="stat-card green"><div class="stat-label">Confirmed</div><div class="stat-value" id="stat-confirmed">-</div></div>
+            <div class="stat-card red"><div class="stat-label">Cancelled</div><div class="stat-value" id="stat-cancelled">-</div></div>
+          </div>
+
+          <!-- Table -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Semua Reservasi</div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-gold btn-sm" onclick="confirmAllPending()">Konfirmasi Semua Pending</button>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <input type="date" id="filter-date" onchange="renderTable()" style="height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-body);font-size:13px;">
+              <select id="filter-status" onchange="renderTable()">
+                <option value="">Semua Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <input type="text" id="filter-search" placeholder="Cari nama / HP..." oninput="renderTable()" style="width:180px">
+              <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Reset</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Tgl Kelas</th>
+                    <th>Jam</th>
+                    <th>Kelas</th>
+                    <th>Nama</th>
+                    <th>WhatsApp</th>
+                    <th>Peserta</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="res-tbody">
+                  <tr><td colspan="9"><div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat data...</p></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ADD MANUAL PAGE ── -->
+        <div class="page" id="page-add">
+          <div class="card" style="max-width:600px;">
+            <div class="card-header"><div class="card-title">Input Reservasi Manual</div></div>
+            <div class="card-body" style="padding:24px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Nama Kelas *</label>
+                  <select id="m-kelas" onchange="onKelasChange()">
+                    <option value="">Pilih kelas</option>
+                    <option value="Trial Class">Trial Class</option>
+                    <option value="Group Class">Group Class</option>
+                    <option value="Semi-Private">Semi-Private</option>
+                    <option value="Private 1-on-1">Private 1-on-1</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Jumlah Peserta</label>
+                  <select id="m-pax">
+                    <option value="1">1 orang</option>
+                    <option value="2">2 orang</option>
+                    <option value="3">3 orang</option>
+                    <option value="4">4 orang</option>
+                    <option value="5">5 orang</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tanggal Kelas *</label>
+                  <input type="date" id="m-tanggal" onchange="loadSlotsForManual()">
+                </div>
+                <div class="form-group">
+                  <label>Jam *</label>
+                  <select id="m-jam">
+                    <option value="">Pilih tanggal dulu</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Nama Lengkap *</label>
+                  <input type="text" id="m-nama" placeholder="Nama member">
+                </div>
+                <div class="form-group">
+                  <label>Nomor WhatsApp *</label>
+                  <input type="tel" id="m-hp" placeholder="08xx-xxxx-xxxx">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Email (opsional)</label>
+                <input type="email" id="m-email" placeholder="email@contoh.com">
+              </div>
+              <div class="form-group">
+                <label>Catatan</label>
+                <textarea id="m-catatan" placeholder="Kondisi khusus, cedera, dll."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="m-status">
+                  <option value="Confirmed">Confirmed (langsung dikonfirmasi)</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:8px;">
+                <button class="btn btn-primary" onclick="submitManual()" style="flex:1;justify-content:center;">Simpan Reservasi</button>
+                <button class="btn btn-ghost" onclick="clearManualForm()">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SCHEDULE TODAY PAGE ── -->
+        <div class="page" id="page-schedule">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="schedule-date-title">Jadwal Hari Ini</div>
+              <input type="date" id="schedule-date-picker" onchange="loadSchedule()" style="height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-family:var(--f-body);font-size:13px;">
+            </div>
+            <div id="schedule-content" style="padding:20px;">
+              <div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat jadwal...</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SLOTS PAGE ── -->
+        <div class="page" id="page-slots">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Kelola Slot Jam</div></div>
+            <div style="padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;">
+              <button class="btn btn-primary btn-sm" onclick="showAddSlot()">+ Tambah Slot</button>
+            </div>
+            <div id="slots-content" style="padding:20px;">
+              <div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat slot...</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PRICING PAGE ── -->
+        <div class="page" id="page-pricing">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Harga &amp; Promo</div>
+              <button class="btn btn-primary btn-sm" onclick="showAddPricing()">+ Tambah Kelas/Promo</button>
+            </div>
+            <div id="pricing-content" style="padding:20px;">
+              <div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat...</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MEMBERS PAGE ── -->
+        <div class="page" id="page-members">
+          <!-- Stats -->
+          <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="stat-card"><div class="stat-label">Total Member</div><div class="stat-value" id="stat-member-total">-</div></div>
+            <div class="stat-card gold"><div class="stat-label">Aktif</div><div class="stat-value" id="stat-member-aktif">-</div></div>
+            <div class="stat-card red"><div class="stat-label">Hampir Expired</div><div class="stat-value" id="stat-member-exp">-</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Data Member &amp; Credit</div>
+              <button class="btn btn-primary btn-sm" onclick="showAddMember()">+ Tambah Member</button>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="filter-member" placeholder="Cari nama / HP..." oninput="renderMembers()" style="width:220px">
+              <select id="filter-member-status" onchange="renderMembers()">
+                <option value="">Semua Status</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Expired">Expired</option>
+                <option value="Habis">Habis Sesi</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('filter-member').value='';document.getElementById('filter-member-status').value='';renderMembers()">Reset</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>WhatsApp</th>
+                    <th>Paket</th>
+                    <th>Sisa Sesi</th>
+                    <th>Expired</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="member-tbody">
+                  <tr><td colspan="7"><div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat data...</p></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CLOSED DATES PAGE ── -->
+        <div class="page" id="page-closed">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Tanggal Tutup / Libur</div>
+              <button class="btn btn-primary btn-sm" onclick="showAddClosed()">+ Tambah Tanggal</button>
+            </div>
+            <div id="closed-content" style="padding:20px;">
+              <div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat...</p></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail Modal ── -->
+<div class="modal-overlay" id="detail-modal" style="display:none;" onclick="if(event.target===this)closeModal('detail-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="detail-code">Detail Reservasi</div>
+      <button class="modal-close" onclick="closeModal('detail-modal')">×</button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer" id="detail-footer"></div>
+  </div>
+</div>
+
+<!-- ── Pricing Modal ── -->
+<div class="modal-overlay" id="pricing-modal" style="display:none;" onclick="if(event.target===this)closeModal('pricing-modal')">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div class="modal-title" id="pricing-modal-title">Tambah Kelas/Promo</div>
+      <button class="modal-close" onclick="closeModal('pricing-modal')">x</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pricing-id">
+
+      <!-- Tipe selector -->
+      <div class="form-group">
+        <label>Tipe Kelas *</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="setPricingTipe('regular')" id="tipe-btn-regular"
+            class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;">Regular / Drop-in</button>
+          <button type="button" onclick="setPricingTipe('promo')" id="tipe-btn-promo"
+            class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;">Promo</button>
+          <button type="button" onclick="setPricingTipe('private')" id="tipe-btn-private"
+            class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;">Private</button>
+          <button type="button" onclick="setPricingTipe('credit')" id="tipe-btn-credit"
+            class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;">Credit Class</button>
+        </div>
+        <input type="hidden" id="pricing-tipe" value="regular">
+      </div>
+
+      <div style="border-top:1px solid var(--line);margin:16px 0;"></div>
+
+      <!-- Fields untuk NON-credit -->
+      <div id="pricing-fields-regular">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nama Kelas *</label>
+            <input type="text" id="pricing-nama" placeholder="Group Class">
+          </div>
+          <div class="form-group">
+            <label>Badge Label <span style="color:var(--ink-dim);font-weight:400;">(opsional)</span></label>
+            <input type="text" id="pricing-badge" placeholder="DROP-IN / PROMO OPENING">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Harga (Rp) *</label>
+            <input type="number" id="pricing-harga" placeholder="225000" min="0">
+          </div>
+          <div class="form-group">
+            <label>Satuan</label>
+            <select id="pricing-per">
+              <option value="sesi">Per sesi</option>
+              <option value="orang">Per orang</option>
+              <option value="bulan">Per bulan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Deskripsi</label>
+          <textarea id="pricing-desc" placeholder="Kelas reguler bersama, maks. 5 orang" rows="2"></textarea>
+        </div>
+      </div>
+
+      <!-- Fields khusus CREDIT -->
+      <div id="pricing-fields-credit" style="display:none;">
+        <div style="padding:12px 16px;border-radius:10px;background:rgba(92,135,117,.08);border:1px solid rgba(92,135,117,.2);margin-bottom:16px;font-size:13px;color:var(--sage-dark);">
+          <b>Credit Class</b> — isi jumlah sesi, harga paket, dan masa berlaku.
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Jumlah Sesi *</label>
+            <input type="number" id="pricing-sesi" placeholder="5" min="1" max="100"
+              oninput="updateCreditLabel()">
+          </div>
+          <div class="form-group">
+            <label>Masa Berlaku</label>
+            <select id="pricing-exp-sel" onchange="updateCreditLabel()">
+              <option value="1 minggu">1 minggu</option>
+              <option value="2 minggu">2 minggu</option>
+              <option value="1 bulan">1 bulan</option>
+              <option value="2 bulan">2 bulan</option>
+              <option value="3 bulan">3 bulan</option>
+              <option value="6 bulan">6 bulan</option>
+              <option value="1 tahun">1 tahun</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Harga Paket (Rp) *</label>
+          <input type="number" id="pricing-harga-credit" placeholder="1000000" min="0"
+            oninput="updateCreditLabel()">
+          <div id="credit-per-sesi" style="font-size:12px;color:var(--sage);margin-top:4px;"></div>
+        </div>
+        <div class="form-group">
+          <label>Badge / Label</label>
+          <input type="text" id="pricing-badge-credit" placeholder="TERPOPULER (kosongkan jika tidak ada)">
+        </div>
+        <div class="form-group">
+          <label>Deskripsi <span style="color:var(--ink-dim);font-weight:400;">(opsional)</span></label>
+          <textarea id="pricing-desc-credit" placeholder="Hemat lebih banyak..." rows="2"></textarea>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="savePricing()">Simpan & Update Website</button>
+      <button class="btn btn-ghost" onclick="closeModal('pricing-modal')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Member Modal ── -->
+<div class="modal-overlay" id="member-modal" style="display:none;" onclick="if(event.target===this)closeModal('member-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="member-modal-title">Tambah Member</div>
+      <button class="modal-close" onclick="closeModal('member-modal')">x</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="member-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="member-nama" placeholder="Nama member">
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp *</label>
+          <input type="tel" id="member-hp" placeholder="08xxxxxxxxxx"
+            oninput="checkDuplicateHP(this.value)"
+            autocomplete="off">
+          <div id="member-hp-info" style="margin-top:6px;font-size:12px;display:none;"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="member-email" placeholder="email@contoh.com">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Paket</label>
+          <select id="member-paket" onchange="onPaketChange()">
+            <option value="Trial">Trial (1 sesi)</option>
+            <option value="Drop-in">Drop-in (per sesi)</option>
+            <option value="Member Perdana">Member Perdana (3 sesi)</option>
+            <option value="Credit 5">Credit 5 sesi</option>
+            <option value="Credit 10">Credit 10 sesi</option>
+            <option value="Credit 20">Credit 20 sesi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sisa Sesi</label>
+          <input type="number" id="member-sesi" min="0" max="50" value="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tanggal Mulai</label>
+          <input type="date" id="member-mulai" onchange="onPaketChange()">
+        </div>
+        <div class="form-group">
+          <label>Tanggal Expired</label>
+          <input type="date" id="member-expired">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Catatan</label>
+        <textarea id="member-catatan" placeholder="Kondisi khusus, cedera, dll."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveMember()">Simpan</button>
+      <button class="btn btn-ghost" onclick="closeModal('member-modal')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Credit Modal (tambah/kurangi sesi) ── -->
+<div class="modal-overlay" id="credit-modal" style="display:none;" onclick="if(event.target===this)closeModal('credit-modal')">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="credit-modal-title">Update Sesi</div>
+      <button class="modal-close" onclick="closeModal('credit-modal')">x</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="credit-member-id">
+      <div id="credit-member-info" style="padding:12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);margin-bottom:16px;font-size:14px;"></div>
+      <div class="form-group">
+        <label>Aksi</label>
+        <select id="credit-action">
+          <option value="add">Tambah sesi (beli paket baru)</option>
+          <option value="use">Kurangi sesi (pakai 1 sesi)</option>
+          <option value="set">Set sesi manual</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label id="credit-jumlah-label">Jumlah sesi</label>
+          <input type="number" id="credit-jumlah" min="1" max="50" value="1">
+        </div>
+        <div class="form-group">
+          <label>Expired baru (opsional)</label>
+          <input type="date" id="credit-expired">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Keterangan</label>
+        <input type="text" id="credit-keterangan" placeholder="Misal: Beli Credit 10 sesi">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveCredit()">Simpan</button>
+      <button class="btn btn-ghost" onclick="closeModal('credit-modal')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Slot Modal ── -->
+<div class="modal-overlay" id="slot-modal" style="display:none;" onclick="if(event.target===this)closeModal('slot-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="slot-modal-title">Edit Slot</div>
+      <button class="modal-close" onclick="closeModal('slot-modal')">x</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="slot-id">
+      <div class="form-group">
+        <label>Sesi</label>
+        <select id="slot-sesi">
+          <option value="SESI-PAGI">Sesi Pagi</option>
+          <option value="SESI-SIANG">Sesi Siang</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jam Mulai * <span style="font-weight:400;color:var(--ink-dim);">(format 07:00)</span></label>
+          <input type="text" id="slot-jam" placeholder="07:00" maxlength="5" pattern="[0-9]{2}:[0-9]{2}"
+            oninput="this.value=this.value.replace(/[^0-9:]/g,'')">
+        </div>
+        <div class="form-group">
+          <label>Jam Selesai <span style="font-weight:400;color:var(--ink-dim);">(format 08:00)</span></label>
+          <input type="text" id="slot-jam-selesai" placeholder="08:00" maxlength="5" pattern="[0-9]{2}:[0-9]{2}"
+            oninput="this.value=this.value.replace(/[^0-9:]/g,'')">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipe Kelas</label>
+          <select id="slot-tipe" onchange="document.getElementById('slot-cap').value=this.value==='tower'?'1':'5'">
+            <option value="reformer">Reformer</option>
+            <option value="tower">Tower</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kapasitas</label>
+          <input type="number" id="slot-cap" min="1" max="10" value="5">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nama Kelas</label>
+        <input type="text" id="slot-nama-kelas" placeholder="Misal: Beginner, Sculpt & Tone, All Level">
+      </div>
+      <div class="form-group">
+        <label>Coach</label>
+        <input type="text" id="slot-coach" placeholder="Misal: Laila">
+      </div>
+      <div class="form-group">
+        <label>Deskripsi Singkat <span style="font-weight:400;color:var(--ink-dim);">(opsional, maks. 100 karakter)</span></label>
+        <input type="text" id="slot-deskripsi" placeholder="Misal: Fokus penguatan core dan fleksibilitas" maxlength="100">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveSlot()">Simpan</button>
+      <button class="btn btn-ghost" onclick="closeModal('slot-modal')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast container ── -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────
+const API = 'https://script.google.com/macros/s/AKfycbzn1pnZigoDCxkF9OmrWoM-sQF76KyD0J6LSSf4sBFdJLb7Lm0CQbY1m2rXfPiTUrpW/exec';
+const ADMIN_PASS = '123456'; // Ganti password di sini
+
+// ── State ──────────────────────────────────────────────────────
+let allReservations = [];
+let jamSlots = [];
+
+// ── Auth ──────────────────────────────────────────────────────
+function doLogin() {
+  const pass = document.getElementById('login-pass').value;
+  if (pass === ADMIN_PASS) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-layout').style.display = 'block';
+    localStorage.setItem('lfp_admin_auth', '1');
+    loadAll();
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+  }
+}
+function doLogout() {
+  localStorage.removeItem('lfp_admin_auth');
+  location.reload();
+}
+if (localStorage.getItem('lfp_admin_auth') === '1') {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('admin-layout').style.display = 'block';
+  loadAll();
+}
+
+// ── Navigation ────────────────────────────────────────────────
+const pageTitles = { reservations:'Reservasi', add:'Input Manual', schedule:'Jadwal', members:'Member & Credit', slots:'Kelola Slot', closed:'Tanggal Tutup' };
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[id] || id;
+  closeSidebar();
+  if (id === 'schedule') {
+    const dp = document.getElementById('schedule-date-picker');
+    if (!dp.value) { dp.value = todayISO(); }
+    loadSchedule();
+  }
+  if (id === 'slots') loadSlots();
+  if (id === 'members') loadMembers();
+  if (id === 'pricing') loadPricing();
+  if (id === 'closed') loadClosed();
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ── API ───────────────────────────────────────────────────────
+async function apiGet(params) {
+  const url = API + '?' + new URLSearchParams(params).toString();
+  try {
+    const res  = await fetch(url, { redirect: 'follow', mode: 'cors' });
+    const text = await res.text();
+    console.log('API [' + params.action + '] response:', text.slice(0, 200));
+    // Direct parse
+    try { return JSON.parse(text); } catch(e) {}
+    // Extract from HTML wrapper
+    const m = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    if (m) { try { return JSON.parse(m[0]); } catch(e2) {} }
+    console.error('Cannot parse response:', text.slice(0, 100));
+    return null;
+  } catch(err) {
+    console.error('Fetch error [' + params.action + ']:', err.message);
+    throw err;
+  }
+}
+
+// ── Load all ─────────────────────────────────────────────────
+async function loadAll() {
+  const tbody = document.getElementById('res-tbody');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat data dari database...</p></div></td></tr>';
+  
+  try {
+    const res = await apiGet({ action: 'getReservations' });
+    console.log('getReservations result:', res);
+    
+    if (res && res.ok && Array.isArray(res.data)) {
+      allReservations = res.data;
+    } else if (Array.isArray(res)) {
+      allReservations = res;
+    } else if (res && typeof res === 'object') {
+      // Maybe data is directly an array inside
+      const keys = Object.keys(res);
+      const arr = keys.find(k => Array.isArray(res[k]));
+      allReservations = arr ? res[arr] : [];
+    } else {
+      allReservations = [];
+    }
+    updateStats();
+    renderTable();
+    if (allReservations.length === 0) {
+      toast('Data kosong atau belum ada reservasi.', 'info');
+    }
+  } catch(e) {
+    console.error('loadAll error:', e);
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><p style="color:var(--red);">Gagal memuat: ' + e.message + '</p><p style="font-size:12px;margin-top:8px;">Pastikan Apps Script sudah di-deploy dengan benar.</p></div></td></tr>';
+    toast('Gagal memuat data: ' + e.message, 'error');
+  }
+}
+
+// ── Stats ─────────────────────────────────────────────────────
+function updateStats() {
+  const total     = allReservations.length;
+  const pending   = allReservations.filter(r => r['Status'] === 'Pending').length;
+  const confirmed = allReservations.filter(r => r['Status'] === 'Confirmed').length;
+  const cancelled = allReservations.filter(r => r['Status'] === 'Cancelled').length;
+  document.getElementById('stat-total').textContent     = total;
+  document.getElementById('stat-pending').textContent   = pending;
+  document.getElementById('stat-confirmed').textContent = confirmed;
+  document.getElementById('stat-cancelled').textContent = cancelled;
+  document.getElementById('badge-pending').textContent  = pending;
+  document.getElementById('badge-pending').style.display = pending > 0 ? '' : 'none';
+}
+
+// ── Table ─────────────────────────────────────────────────────
+function renderTable() {
+  const fDate   = document.getElementById('filter-date').value;
+  const fStatus = document.getElementById('filter-status').value;
+  const fSearch = (document.getElementById('filter-search').value || '').toLowerCase();
+
+  let rows = allReservations.filter(r => {
+    const tgl = normTgl(r['Tanggal Kelas']);
+    if (fDate   && tgl !== fDate) return false;
+    if (fStatus && r['Status'] !== fStatus) return false;
+    if (fSearch) {
+      const hay = ((r['Nama']||'') + (r['No HP']||'')).toLowerCase();
+      if (!hay.includes(fSearch)) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById('res-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><p>Tidak ada data yang cocok.</p></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const tgl    = normTgl(r['Tanggal Kelas']);
+    const status = r['Status'] || 'Pending';
+    const code   = r['Booking Code'] || '';
+    const waNum  = toWaNum(r['No HP']);
+    const badgeCls = status === 'Confirmed' ? 'badge-confirmed'
+      : status === 'Cancelled' ? 'badge-cancelled'
+      : status === 'Lunas' ? 'badge-lunas'
+      : 'badge-pending';
+
+    // Build action buttons without nested template literals
+    let actions = '<button class="btn btn-ghost btn-sm" onclick="showDetailByCode(\''+code+'\')">Detail</button>';
+    if (status === 'Pending')    actions += '<button class="btn btn-primary btn-sm" onclick="updateStatus(\''+code+'\',\'Confirmed\')">Konfirmasi</button>';
+    if (status === 'Confirmed')  actions += '<button class="btn btn-gold btn-sm" onclick="updateStatus(\''+code+'\',\'Lunas\')">Lunas</button>';
+    if (status !== 'Cancelled' && status !== 'Lunas') actions += '<button class="btn btn-danger btn-sm" onclick="updateStatus(\''+code+'\',\'Cancelled\')">Batal</button>';
+    if (status === 'Cancelled')  actions += '<button class="btn btn-ghost btn-sm" onclick="updateStatus(\''+code+'\',\'Pending\')">Restore</button>';
+
+    return '<tr>'
+      + '<td><span class="td-code">'+code+'</span></td>'
+      + '<td><b style="font-size:13px;">'+tgl+'</b><div class="td-dim">'+(r['Hari']||'')+'</div></td>'
+      + '<td><b>'+normJam(r['Jam'])+'</b></td>'
+      + '<td>'+(r['Nama Kelas']||'')+'<div class="td-dim">'+(r['Jml Peserta']||1)+' orang</div></td>'
+      + '<td class="td-name">'+(r['Nama']||'')+'</td>'
+      + '<td><a href="https://wa.me/'+waNum+'" target="_blank" style="color:var(--sage);text-decoration:none;font-size:12px;">'+(r['No HP']||'')+'</a></td>'
+      + '<td style="text-align:center;">'+(r['Jml Peserta']||1)+'</td>'
+      + '<td><span class="badge '+badgeCls+'"><span class="badge-dot"></span>'+status+'</span></td>'
+      + '<td><div class="row-actions" style="flex-wrap:wrap;">'+actions+'</div></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function clearFilters() {
+  document.getElementById('filter-date').value = '';
+  document.getElementById('filter-status').value = '';
+  document.getElementById('filter-search').value = '';
+  renderTable();
+}
+
+// ── Detail modal ──────────────────────────────────────────────
+function showDetailByCode(code) {
+  const r = allReservations.find(x => x['Booking Code'] === code);
+  if (!r) { toast('Data tidak ditemukan.', 'error'); return; }
+  showDetail(r);
+}
+
+function showDetail(r) {
+  const code = r['Booking Code'] || '';
+  const status = r['Status'] || 'Pending';
+  document.getElementById('detail-code').textContent = code;
+
+  const rows = [
+    ['Nama', r['Nama']],
+    ['No HP', r['No HP']],
+    ['Email', r['Email'] || '-'],
+    ['Kelas', r['Nama Kelas']],
+    ['Jumlah Peserta', (r['Jml Peserta'] || 1) + ' orang'],
+    ['Tanggal Kelas', normTgl(r['Tanggal Kelas']) + ' (' + (r['Hari']||'') + ')'],
+    ['Jam', normJam(r['Jam'])],
+    ['Catatan', r['Catatan'] || '-'],
+    ['Tgl Booking', r['Tgl Booking'] || '-'],
+    ['Via', r['Via'] || 'Website'],
+    ['Status', status],
+  ];
+
+  document.getElementById('detail-body').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      ${rows.map(([k,v]) => `
+        <tr style="border-bottom:1px solid var(--line);">
+          <td style="padding:10px 0;color:var(--ink-dim);width:40%;font-size:13px;">${k}</td>
+          <td style="padding:10px 0;font-weight:500;">${v||'-'}</td>
+        </tr>
+      `).join('')}
+    </table>
+  `;
+
+  const footer = document.getElementById('detail-footer');
+  const waMsg  = encodeURIComponent('Halo ' + (r['Nama']||'') + ', konfirmasi reservasi Love Flow Pilates kode *' + code + '* untuk kelas ' + (r['Nama Kelas']||'') + ' pada ' + normTgl(r['Tanggal Kelas']) + ' jam ' + normJam(r['Jam']) + ' sudah kami terima. Sampai jumpa di studio!');
+  const waNum  = toWaNum(r['No HP']);
+
+  footer.innerHTML = `
+    <a href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Chat WA
+    </a>
+    ${buildDetailActions(code, status)}
+    <button class="btn btn-ghost" onclick="closeModal('detail-modal')">Tutup</button>
+  `;
+
+  document.getElementById('detail-modal').style.display = 'flex';
+}
+
+// ── Update status ─────────────────────────────────────────────
+async function updateStatus(code, status) {
+  try {
+    const res = await apiGet({ action: 'updateReservation', bookingCode: code, status: status });
+    if (res && res.ok) {
+      // Show extra info if member was auto-created
+      const r = allReservations.find(x => x['Booking Code'] === code);
+      const namaKelas = r ? (r['Nama Kelas']||'') : '';
+      const isCreditKelas = namaKelas.toLowerCase().includes('trial') || namaKelas.toLowerCase().includes('member');
+      if ((status === 'Confirmed' || status === 'Lunas') && isCreditKelas) {
+        toast(code + ' -> ' + status + ' | Member & credit otomatis diperbarui!', 'success');
+      } else {
+        toast(code + ' -> ' + status, 'success');
+      }
+      if (r) r['Status'] = status;
+      updateStats();
+      renderTable();
+    } else {
+      toast('Gagal update: ' + (res && res.msg || 'Error'), 'error');
+    }
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  }
+}
+
+async function confirmAllPending() {
+  const pending = allReservations.filter(r => r['Status'] === 'Pending');
+  if (!pending.length) { toast('Tidak ada reservasi pending.', 'info'); return; }
+  if (!confirm('Konfirmasi semua ' + pending.length + ' reservasi pending?')) return;
+  for (const r of pending) {
+    await updateStatus(r['Booking Code'], 'Confirmed');
+  }
+  toast('Semua pending dikonfirmasi!', 'success');
+}
+
+// ── Schedule today ────────────────────────────────────────────
+async function loadSchedule() {
+  const date = document.getElementById('schedule-date-picker').value || todayISO();
+  document.getElementById('schedule-date-title').textContent = 'Jadwal ' + date;
+  document.getElementById('schedule-content').innerHTML = '<div class="empty"><div class="spinner" style="margin:0 auto 12px;"></div><p>Memuat...</p></div>';
+
+  try {
+    const res2 = await apiGet({ action: 'getReservations', tanggal: date });
+    const rows = (res2 && res2.ok && Array.isArray(res2.data)) ? res2.data : Array.isArray(res2) ? res2 : [];
+
+    if (!rows.length) {
+      document.getElementById('schedule-content').innerHTML = '<div class="empty"><p>Tidak ada reservasi untuk tanggal ini.</p></div>';
+      return;
+    }
+
+    // Group by jam
+    const byJam = {};
+    rows.forEach(r => {
+      const j = normJam(r['Jam']);
+      if (!byJam[j]) byJam[j] = [];
+      byJam[j].push(r);
+    });
+
+    const jams = Object.keys(byJam).sort();
+    let html = '<div style="display:flex;flex-direction:column;gap:16px;">';
+    jams.forEach(jam => {
+      const list = byJam[jam];
+      const status = list[0]['Status'];
+      html += `
+        <div style="border:1.5px solid var(--line);border-radius:14px;overflow:hidden;">
+          <div style="background:var(--paper);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);">
+            <div style="font-family:var(--f-display);font-size:22px;font-weight:500;">${jam}</div>
+            <div style="font-size:13px;color:var(--ink-dim);">${list.length} peserta</div>
+          </div>
+          ${list.map(r => `
+            <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-weight:500;">${r['Nama']||''}</div>
+                <div style="font-size:12px;color:var(--ink-dim);">${r['Nama Kelas']||''} &bull; ${r['Jml Peserta']||1} org &bull; ${r['No HP']||''}</div>
+                ${r['Catatan'] ? '<div style="font-size:12px;color:var(--gold);margin-top:2px;">Catatan: '+r['Catatan']+'</div>' : ''}
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <span class="badge ${r['Status']==='Confirmed'?'badge-confirmed':r['Status']==='Cancelled'?'badge-cancelled':'badge-pending'}">${r['Status']||'Pending'}</span>
+                <a href="https://wa.me/${toWaNum(r['No HP'])}" target="_blank" class="btn btn-ghost btn-sm">WA</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    });
+    html += '</div>';
+    document.getElementById('schedule-content').innerHTML = html;
+  } catch(e) {
+    document.getElementById('schedule-content').innerHTML = '<div class="empty"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+// ── Slots ──────────────────────────────────────────────────────
+var allSlots = [];
+
+async function loadSlots() {
+  try {
+    const res2 = await apiGet({ action: 'getSessions' });
+    const sessions = (res2 && res2.ok && Array.isArray(res2.data)) ? res2.data : Array.isArray(res2) ? res2 : [];
+    allSlots = [];
+    sessions.forEach(s => { (s.jamSlot||[]).forEach(j => { allSlots.push(Object.assign({}, j, {sesiNama: s.nama})); }); });
+    renderSlots(sessions);
+  } catch(e) {
+    document.getElementById('slots-content').innerHTML = '<div class="empty"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+function renderSlots(sessions) {
+  let html = '<div style="margin-bottom:16px;padding:14px 16px;border-radius:12px;background:rgba(201,162,76,.08);border:1px solid rgba(201,162,76,.3);">'
+    + '<div style="font-size:13px;font-weight:600;color:#9a7820;margin-bottom:6px;">Tutup Kelas Per Tanggal Tertentu</div>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">'
+    + '<input type="date" id="close-date-input" style="height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;">'
+    + '<input type="text" id="close-date-note" placeholder="Keterangan (misal: Acara studio)" style="height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;flex:1;min-width:180px;">'
+    + '<button class="btn btn-danger btn-sm" onclick="closeDateFromSlot()">Tutup Tanggal Ini</button>'
+    + '</div>'
+    + '<div style="font-size:12px;color:var(--ink-dim);margin-top:8px;">Menutup tanggal akan memblokir SEMUA slot di tanggal tersebut dari website.</div>'
+    + '</div>';
+
+  sessions.forEach(s => {
+    html += '<div style="margin-bottom:28px;">';
+    html += '<div style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--ink);display:flex;align-items:center;gap:10px;">' + s.nama;
+    html += '<span style="font-size:11px;font-weight:400;color:var(--ink-dim);">' + (s.id||'') + '</span></div>';
+    html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+    (s.jamSlot||[]).forEach(j => {
+      const isTower = j.tipeKelas === 'tower';
+      const isOff   = j.aktif === false || j.aktif === 'FALSE';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1.5px solid '
+        + (isOff ? 'rgba(184,80,64,.3)' : 'var(--line)')
+        + ';border-radius:14px;background:'
+        + (isOff ? 'rgba(184,80,64,.04)' : 'var(--paper)')
+        + ';flex-wrap:wrap;gap:10px;opacity:' + (isOff?'0.7':'1') + ';">';
+      html += '<div style="display:flex;align-items:center;gap:14px;">';
+      html += '<div style="font-family:var(--f-display);font-size:24px;font-weight:500;color:' + (isOff?'#b85040':'var(--ink)') + ';">' + normJam(j.jam) + '</div>';
+      html += '<span style="font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:' + (isTower?'rgba(201,162,76,.15)':'rgba(92,135,117,.12)') + ';color:' + (isTower?'#9a7820':'var(--sage-dark)') + ';">' + j.tipeKelas + '</span>';
+      if (j.level && j.level !== 'All Level') {
+        html += ' <span style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink-dim);">' + j.level + '</span>';
+      }
+      html += '<span style="font-size:13px;color:var(--ink-dim);">Kap: <b>' + j.kapasitas + '</b></span>';
+      if (j.namaKelas) html += '<span style="font-size:13px;font-weight:500;color:var(--ink);">' + j.namaKelas + '</span>';
+      if (j.coach) html += '<span style="font-size:12px;color:var(--sage-dark);padding:2px 8px;border-radius:999px;background:rgba(92,135,117,.1);">&#128100; ' + j.coach + '</span>';
+      if (j.deskripsi) html += '<span style="font-size:12px;color:var(--ink-dim);font-style:italic;">' + j.deskripsi + '</span>';
+      if (isOff) html += '<span style="font-size:11px;font-weight:600;color:#b85040;background:rgba(184,80,64,.1);padding:2px 8px;border-radius:999px;">NON-AKTIF</span>';
+      html += '</div>';
+      html += '<div style="display:flex;gap:8px;">';
+      if (!isOff) {
+        html += '<button class="btn btn-danger btn-sm" onclick="toggleSlot(' + j.id + ',false)">Nonaktifkan</button>';
+      } else {
+        html += '<button class="btn btn-primary btn-sm" onclick="toggleSlot(' + j.id + ',true)">Aktifkan</button>';
+      }
+      html += '<button class="btn btn-ghost btn-sm" onclick="showEditSlot(' + j.id + ')">Edit</button>';
+      html += '</div></div>';
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('slots-content').innerHTML = html || '<div class="empty"><p>Tidak ada slot.</p></div>';
+}
+
+async function closeDateFromSlot() {
+  const tgl  = document.getElementById('close-date-input').value;
+  const note = document.getElementById('close-date-note').value || 'Tutup dari admin';
+  if (!tgl) { toast('Pilih tanggal terlebih dahulu.', 'error'); return; }
+  await addClosed(tgl, note);
+}
+
+async function toggleSlot(id, aktif) {
+  const label = aktif ? 'aktifkan' : 'nonaktifkan';
+  if (!confirm('Yakin ingin ' + label + ' slot ini? Perubahan langsung berlaku di website.')) return;
+  try {
+    const res = await apiGet({ action:'toggleSlotAktif', id:String(id), aktif:String(aktif) });
+    if (res && res.ok) {
+      toast('Slot berhasil di' + label + '!', 'success');
+      loadSlots();
+    } else {
+      toast((res&&res.msg)||'Gagal.', 'error');
+    }
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+function showAddSlot() {
+  document.getElementById('slot-modal-title').textContent = 'Tambah Slot Baru';
+  document.getElementById('slot-id').value = '';
+  document.getElementById('slot-sesi').value = 'SESI-PAGI';
+  document.getElementById('slot-jam').value = '';
+  document.getElementById('slot-jam-selesai').value = '';
+  document.getElementById('slot-tipe').value  = 'reformer';
+  if(document.getElementById('slot-level')) document.getElementById('slot-level').value = 'All Level';
+  document.getElementById('slot-cap').value = '5';
+  if(document.getElementById('slot-nama-kelas')) document.getElementById('slot-nama-kelas').value = '';
+  if(document.getElementById('slot-coach')) document.getElementById('slot-coach').value = '';
+  if(document.getElementById('slot-deskripsi')) document.getElementById('slot-deskripsi').value = '';
+  document.getElementById('slot-modal').style.display = 'flex';
+}
+
+function showEditSlot(id) {
+  const slot = allSlots.find(s => Number(s.id) === Number(id));
+  if (!slot) return;
+  document.getElementById('slot-modal-title').textContent = 'Edit Slot';
+  document.getElementById('slot-id').value = slot.id;
+  document.getElementById('slot-sesi').value = slot.sessionID || slot.sesiId || 'SESI-PAGI';
+  document.getElementById('slot-jam').value = normJam(slot.jam) || '';
+  document.getElementById('slot-jam-selesai').value = normJam(slot.jamSelesai) || '';
+  document.getElementById('slot-tipe').value  = slot.tipeKelas || 'reformer';
+  if(document.getElementById('slot-level')) document.getElementById('slot-level').value = slot.level || 'All Level';
+  document.getElementById('slot-cap').value = slot.kapasitas || 5;
+  if(document.getElementById('slot-nama-kelas')) document.getElementById('slot-nama-kelas').value = slot.namaKelas || '';
+  if(document.getElementById('slot-coach')) document.getElementById('slot-coach').value = slot.coach || '';
+  if(document.getElementById('slot-deskripsi')) document.getElementById('slot-deskripsi').value = slot.deskripsi || '';
+  document.getElementById('slot-modal').style.display = 'flex';
+}
+
+function padTime(t) {
+  // Ensure HH:MM format from time input
+  if (!t) return '';
+  var parts = t.split(':');
+  return String(parts[0]).padStart(2,'0') + ':' + String(parts[1]||'00').padStart(2,'0');
+}
+
+async function saveSlot() {
+  const id       = document.getElementById('slot-id').value;
+  const sesiId   = document.getElementById('slot-sesi').value;
+  const jam      = padTime(document.getElementById('slot-jam').value);
+  const jamSel   = padTime(document.getElementById('slot-jam-selesai').value);
+  const tipe     = document.getElementById('slot-tipe').value;
+  const cap      = document.getElementById('slot-cap').value;
+  const level    = document.getElementById('slot-level') ? document.getElementById('slot-level').value : 'All Level';
+  if (!jam) { toast('Jam mulai wajib diisi.', 'error'); return; }
+
+  const namaKelas  = document.getElementById('slot-nama-kelas') ? document.getElementById('slot-nama-kelas').value : '';
+  const coach      = document.getElementById('slot-coach') ? document.getElementById('slot-coach').value : '';
+  const deskripsi  = document.getElementById('slot-deskripsi') ? document.getElementById('slot-deskripsi').value : '';
+  const isNew = !id;
+  const action = isNew ? 'addJamSlot' : 'updateJamSlot';
+  const params = isNew
+    ? { action, sessionID:sesiId, jam, jamSelesai:jamSel, tipeKelas:tipe, level, kapasitas:cap, namaKelas, coach, deskripsi }
+    : { action, id, jam, jamSelesai:jamSel, tipeKelas:tipe, level:document.getElementById('slot-level')?document.getElementById('slot-level').value:'All Level', kapasitas:cap, namaKelas, coach, deskripsi };
+
+  try {
+    const res = await apiGet(params);
+    if (res && res.ok) {
+      toast(isNew ? 'Slot baru ditambahkan!' : 'Slot diperbarui!', 'success');
+      closeModal('slot-modal');
+      loadSlots();
+    } else {
+      toast((res&&res.msg)||'Gagal simpan.', 'error');
+    }
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+// ── Closed dates ──────────────────────────────────────────────
+async function loadClosed() {
+  try {
+    const closedRes = await apiGet({ action: 'getClosedDates' });
+    const dates = (closedRes && closedRes.ok && Array.isArray(closedRes.data)) ? closedRes.data.filter(Boolean) : Array.isArray(closedRes) ? closedRes.filter(Boolean) : [];
+    if (!dates.length) {
+      document.getElementById('closed-content').innerHTML = '<div class="empty"><p>Belum ada tanggal tutup.</p></div>';
+      return;
+    }
+    document.getElementById('closed-content').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${dates.map(d => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);">
+            <div style="font-weight:500;">${d}</div>
+            <button class="btn btn-danger btn-sm" onclick="removeClosed('${d}')">Hapus</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('closed-content').innerHTML = '<div class="empty"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+function showAddClosed() {
+  const d = prompt('Masukkan tanggal tutup (format: YYYY-MM-DD)\nContoh: 2026-06-01');
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { if (d) alert('Format salah. Gunakan YYYY-MM-DD'); return; }
+  const ket = prompt('Keterangan (opsional):') || '';
+  addClosed(d, ket);
+}
+
+async function addClosed(tanggal, keterangan) {
+  try {
+    const res = await apiGet({ action: 'addClosedDate', tanggal, keterangan });
+    if (res && res.ok) { toast('Tanggal ' + tanggal + ' ditutup.', 'success'); loadClosed(); }
+    else toast('Gagal: ' + (res && res.msg || ''), 'error');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+}
+
+async function removeClosed(tanggal) {
+  if (!confirm('Buka kembali tanggal ' + tanggal + '?')) return;
+  try {
+    const res = await apiGet({ action: 'removeClosedDate', tanggal });
+    if (res && res.ok) { toast('Tanggal dibuka kembali.', 'success'); loadClosed(); }
+    else toast('Gagal: ' + (res && res.msg || ''), 'error');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+}
+
+// ── Manual input ──────────────────────────────────────────────
+function onKelasChange() {
+  const kelas = document.getElementById('m-kelas').value;
+  const paxSel = document.getElementById('m-pax');
+  if (kelas === 'Semi-Private') { paxSel.value = '2'; paxSel.disabled = true; }
+  else if (kelas === 'Private 1-on-1') { paxSel.value = '1'; paxSel.disabled = true; }
+  else if (kelas === 'Trial Class') { paxSel.value = '1'; paxSel.disabled = true; }
+  else { paxSel.disabled = false; }
+}
+
+async function loadSlotsForManual() {
+  const tanggal = document.getElementById('m-tanggal').value;
+  if (!tanggal) return;
+  const jamSel = document.getElementById('m-jam');
+  jamSel.innerHTML = '<option value="">Memuat slot...</option>';
+  try {
+    const occ = await apiGet({ action: 'getOccupancy', from: tanggal, to: tanggal });
+    // All slots
+    const slots = [
+      { jam:'07:00', tipe:'reformer', cap:5 },
+      { jam:'08:00', tipe:'reformer', cap:5 },
+      { jam:'09:00', tipe:'tower',    cap:1 },
+      { jam:'10:00', tipe:'reformer', cap:5 },
+      { jam:'13:00', tipe:'reformer', cap:5 },
+      { jam:'14:00', tipe:'tower',    cap:1 },
+      { jam:'15:00', tipe:'reformer', cap:5 },
+      { jam:'16:00', tipe:'reformer', cap:5 },
+      { jam:'17:00', tipe:'tower',    cap:1 },
+      { jam:'18:00', tipe:'reformer', cap:5 },
+    ];
+    jamSel.innerHTML = '<option value="">Pilih jam</option>';
+    slots.forEach(s => {
+      const key  = s.jam + '_' + s.tipe + '_' + tanggal;
+      const used = (occ && occ[key]) || 0;
+      const sisa = s.cap - used;
+      const opt  = document.createElement('option');
+      opt.value = s.jam;
+      opt.textContent = s.jam + ' (' + s.tipe + ') — ' + (sisa <= 0 ? 'PENUH' : sisa + '/' + s.cap + ' sisa');
+      if (sisa <= 0) opt.disabled = true;
+      jamSel.appendChild(opt);
+    });
+  } catch(e) {
+    jamSel.innerHTML = '<option value="">Error memuat slot</option>';
+  }
+}
+
+async function submitManual() {
+  const kelas   = document.getElementById('m-kelas').value;
+  const pax     = document.getElementById('m-pax').value;
+  const tanggal = document.getElementById('m-tanggal').value;
+  const jam     = document.getElementById('m-jam').value;
+  const nama    = document.getElementById('m-nama').value.trim();
+  const hp      = document.getElementById('m-hp').value.trim().replace(/[^0-9]/g,'');
+  const email   = document.getElementById('m-email').value.trim();
+  const catatan = document.getElementById('m-catatan').value.trim();
+  const status  = document.getElementById('m-status').value;
+
+  if (!kelas || !tanggal || !jam || !nama || hp.length < 8) {
+    toast('Lengkapi semua field wajib (kelas, tanggal, jam, nama, HP min 8 digit).', 'error');
+    return;
+  }
+
+  const code = 'LF-' + Math.random().toString(36).slice(2,7).toUpperCase();
+  const d    = new Date(tanggal + 'T00:00:00');
+  const days = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const mons = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const hariNama = days[d.getDay()] + ', ' + d.getDate() + ' ' + mons[d.getMonth()];
+
+  try {
+    const res = await apiGet({
+      action: 'createReservation',
+      bookingCode: code,
+      namaKelas: kelas,
+      jumlahPeserta: pax,
+      tanggal, hariNama, jam,
+      nama, noHP: hp, email, catatan,
+      tglBooking: new Date().toLocaleString('id-ID'),
+      via: 'Admin Manual',
+    });
+
+    if (res && res.ok) {
+      // Update status if Confirmed
+      if (status === 'Confirmed') {
+        await apiGet({ action: 'updateReservation', bookingCode: code, status: 'Confirmed' });
+      }
+      toast('Reservasi ' + code + ' berhasil disimpan!', 'success');
+      clearManualForm();
+      await loadAll();
+      showPage('reservations');
+    } else {
+      toast((res && res.msg) || 'Gagal menyimpan.', 'error');
+    }
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  }
+}
+
+function clearManualForm() {
+  ['m-kelas','m-pax','m-tanggal','m-nama','m-hp','m-email','m-catatan'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('m-pax').disabled = false;
+  document.getElementById('m-jam').innerHTML = '<option value="">Pilih tanggal dulu</option>';
+  document.getElementById('m-status').value = 'Confirmed';
+}
+
+// ── Modal ──────────────────────────────────────────────────────
+// ── PRICING FUNCTIONS ────────────────────────────────────────
+var allPricing = [];
+
+// Format tanggal jadi "09 Agu 2027" 
+function fmtTgl(raw) {
+  if (!raw || raw === '-') return '-';
+  var bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  try {
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw).slice(0,10);
+    var wita = new Date(d.getTime() + 8*3600000);
+    return String(wita.getUTCDate()).padStart(2,'0') + ' '
+      + bulan[wita.getUTCMonth()] + ' '
+      + wita.getUTCFullYear();
+  } catch(e) { return String(raw).slice(0,10); }
+}
+
+function normExp(raw) {
+  if (!raw) return '';
+  var s = String(raw);
+  if (s.includes('T')) {
+    var dW = new Date(new Date(s).getTime() + 8*3600000);
+    return dW.getUTCFullYear()+'-'+String(dW.getUTCMonth()+1).padStart(2,'0')+'-'+String(dW.getUTCDate()).padStart(2,'0');
+  }
+  return s.slice(0,10);
+}
+
+async function loadPricing() {
+  try {
+    const res = await apiGet({ action: 'getPricing' });
+    allPricing = (res && res.ok && Array.isArray(res.data)) ? res.data : [];
+    renderPricing();
+  } catch(e) {
+    document.getElementById('pricing-content').innerHTML = '<div class="empty"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+function renderPricing() {
+  const el = document.getElementById('pricing-content');
+  if (!allPricing.length) {
+    el.innerHTML = '<div class="empty"><p>Belum ada data harga. Klik "+ Tambah" untuk mulai.</p></div>';
+    return;
+  }
+
+  const sorted = [...allPricing].sort((a,b) => Number(a.Urutan||99) - Number(b.Urutan||99));
+  let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+  sorted.forEach(p => {
+    const aktif = p.Aktif === true || p.Aktif === 'TRUE' || p.Aktif === 'true';
+    const tipe  = (p.Tipe||'regular').toLowerCase();
+    const color = tipe==='promo'?'#c9a24c':tipe==='private'?'var(--ink)':tipe==='credit'?'#1d4ed8':'var(--sage)';
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+      border:1.5px solid var(--line);border-radius:14px;background:${aktif?'var(--paper)':'rgba(0,0,0,.03)'};
+      opacity:${aktif?1:0.5};flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        ${p.Badge?`<span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${color};">${p.Badge}</span>`:''}
+        <div style="font-weight:600;font-size:15px;">${p.Nama||''}</div>
+        <div style="font-size:13px;color:var(--ink-dim);">${p.Deskripsi||''}</div>
+        ${p.Exp?`<div style="font-size:12px;color:${color};">${p.Exp}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
+        <div style="text-align:right;">
+          <div style="font-family:var(--f-display);font-size:20px;font-weight:600;">Rp ${Number(p.Harga||0).toLocaleString('id-ID')}</div>
+          <div style="font-size:12px;color:var(--ink-dim);">/${p.Per||'sesi'}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="editPricing('${p.ID}')">Edit</button>
+          <button class="btn ${aktif?'btn-danger':'btn-primary'} btn-sm" 
+            onclick="togglePricing('${p.ID}',${!aktif})">
+            ${aktif?'Nonaktif':'Aktifkan'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function showAddPricing() {
+  document.getElementById('pricing-modal-title').textContent = 'Tambah Kelas/Promo';
+  document.getElementById('p-id').value = '';
+  document.getElementById('p-nama').value = '';
+  document.getElementById('p-harga').value = '';
+  document.getElementById('p-per').value = 'sesi';
+  document.getElementById('p-desc').value = '';
+  document.getElementById('p-tipe').value = 'regular';
+  document.getElementById('p-badge').value = '';
+  document.getElementById('p-exp').value = '';
+  document.getElementById('p-urutan').value = (allPricing.length + 1).toString();
+  document.getElementById('p-aktif').checked = true;
+  document.getElementById('pricing-modal').style.display = 'flex';
+}
+
+function editPricing(id) {
+  const p = allPricing.find(x => String(x.ID) === String(id));
+  if (!p) return;
+  document.getElementById('pricing-modal-title').textContent = 'Edit Kelas/Promo';
+  document.getElementById('p-id').value = p.ID || '';
+  document.getElementById('p-nama').value = p.Nama || '';
+  document.getElementById('p-harga').value = p.Harga || '';
+  document.getElementById('p-per').value = p.Per || 'sesi';
+  document.getElementById('p-desc').value = p.Deskripsi || '';
+  document.getElementById('p-tipe').value = (p.Tipe||'regular').toLowerCase();
+  document.getElementById('p-badge').value = p.Badge || '';
+  document.getElementById('p-exp').value = p.Exp || '';
+  document.getElementById('p-urutan').value = p.Urutan || '1';
+  document.getElementById('p-aktif').checked = p.Aktif === true || p.Aktif === 'TRUE' || p.Aktif === 'true';
+  document.getElementById('pricing-modal').style.display = 'flex';
+}
+
+async function deletePricing(id) {
+  if (!confirm("Yakin hapus item ini? Tidak bisa dikembalikan.")) return;
+  try {
+    const res = await apiGet({ action:"deletePricing", id });
+    if (res && res.ok) { toast("Dihapus!", "success"); loadPricing(); }
+    else toast((res&&res.msg)||"Gagal hapus.", "error");
+  } catch(e) { toast("Error: "+e.message, "error"); }
+}
+
+async function savePricing() {
+  const id     = document.getElementById('p-id').value;
+  const nama   = document.getElementById('p-nama').value.trim();
+  const harga  = document.getElementById('p-harga').value;
+  const per    = document.getElementById('p-per').value;
+  const desc   = document.getElementById('p-desc').value.trim();
+  const tipe   = document.getElementById('p-tipe').value;
+  const badge  = document.getElementById('p-badge').value.trim();
+  const exp    = document.getElementById('p-exp').value.trim();
+  const urutan = document.getElementById('p-urutan').value;
+  const aktif  = document.getElementById('p-aktif').checked;
+  if (!nama || !harga) { toast('Nama dan harga wajib diisi.', 'error'); return; }
+  const action = id ? 'updatePricing' : 'addPricing';
+  try {
+    const res = await apiGet({ action, id, nama, harga, per, deskripsi:desc, tipe, badge, exp, urutan, aktif:String(aktif) });
+    if (res && res.ok) {
+      toast(id ? 'Harga diperbarui!' : 'Harga ditambahkan!', 'success');
+      closeModal('pricing-modal');
+      loadPricing();
+    } else toast((res&&res.msg)||'Gagal.', 'error');
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+async function togglePricing(id, aktif) {
+  try {
+    const res = await apiGet({ action: 'updatePricing', id, aktif: String(aktif) });
+    if (res && res.ok) { toast('Status diperbarui!', 'success'); loadPricing(); }
+    else toast((res&&res.msg)||'Gagal.', 'error');
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+// Safety aliases (prevent ReferenceError from cached old code)
+function updateJamSlot() { toast('Gunakan tombol Edit di daftar slot.', 'info'); }
+
+function buildDetailActions(code, status) {
+  let btns = '';
+  if (status === 'Pending')   btns += '<button class="btn btn-primary" onclick="updateStatus(\''+code+'\',\'Confirmed\');closeModal(\'detail-modal\')">Konfirmasi</button>';
+  if (status === 'Confirmed') btns += '<button class="btn btn-gold" onclick="updateStatus(\''+code+'\',\'Lunas\');closeModal(\'detail-modal\')">Tandai Lunas</button>';
+  if (status !== 'Cancelled' && status !== 'Lunas') btns += '<button class="btn btn-danger" onclick="updateStatus(\''+code+'\',\'Cancelled\');closeModal(\'detail-modal\')">Batalkan</button>';
+  if (status === 'Cancelled') btns += '<button class="btn btn-ghost" onclick="updateStatus(\''+code+'\',\'Pending\');closeModal(\'detail-modal\')">Restore</button>';
+  return btns;
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ── Toast ──────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const c  = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + type;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+function toWaNum(hp) {
+  // Convert to +62 format for WA link
+  var n = String(hp || '').replace(/[^0-9]/g, '');
+  if (n.startsWith('0')) n = '62' + n.slice(1);
+  else if (!n.startsWith('62')) n = '62' + n;
+  return n;
+}
+
+function normJam(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    return String(val.getHours()).padStart(2,'0') + ':' + String(val.getMinutes()).padStart(2,'0');
+  }
+  const s = String(val).trim();
+  const m = s.match(/(\d{1,2}):(\d{2})/);
+  return m ? String(m[1]).padStart(2,'0') + ':' + m[2] : s;
+}
+function normTgl(val) {
+  if (!val) return '';
+  // Already a proper date string yyyy-MM-dd
+  if (typeof val === 'string') {
+    var s = val.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    // ISO with T: "2026-05-09T16:00:00.000Z" -> add 8 hours for WITA then take date
+    if (s.includes('T')) {
+      var d = new Date(new Date(s).getTime() + 8 * 60 * 60 * 1000);
+      return d.getUTCFullYear() + '-' +
+        String(d.getUTCMonth()+1).padStart(2,'0') + '-' +
+        String(d.getUTCDate()).padStart(2,'0');
+    }
+  }
+  try {
+    var d2 = new Date(val);
+    if (!isNaN(d2.getTime())) {
+      // Add WITA offset
+      var d3 = new Date(d2.getTime() + 8*60*60*1000);
+      return d3.getUTCFullYear() + '-' + String(d3.getUTCMonth()+1).padStart(2,'0') + '-' + String(d3.getUTCDate()).padStart(2,'0');
+    }
+  } catch(e) {}
+  return String(val);
+}
+
+// ── MEMBER & CREDIT ──────────────────────────────────────────
+var allMembers = [];
+const PAKET_SESI = {
+  'Trial': 1, 'Drop-in': 0, 'Member Perdana': 3,
+  'Credit 5': 5, 'Credit 10': 10, 'Credit 20': 20
+};
+const PAKET_EXP_BULAN = {
+  'Trial': 1, 'Drop-in': 0, 'Member Perdana': 1,
+  'Credit 5': 1, 'Credit 10': 2, 'Credit 20': 3
+};
+
+async function loadPaketOptions() {
+  try {
+    const res = await apiGet({ action: "getPricing" });
+    const pricing = (res && res.ok && Array.isArray(res.data)) ? res.data : [];
+    const aktif   = pricing.filter(p => p.Aktif === true || p.Aktif === "TRUE");
+    const sel     = document.getElementById("member-paket");
+    if (!sel) return;
+    sel.innerHTML = aktif.map(p => {
+      const sesi = parseInt(String(p.Per||"").replace(/[^0-9]/g,"")) || 0;
+      const label = p.Nama + " - Rp " + Number(p.Harga).toLocaleString("id-ID") + (p.Per?" ("+p.Per+")":"");
+      return "<option value=\"" + p.Nama + "\" data-sesi=\"" + sesi + "\" data-exp=\"" + (p.Exp||"") + "\">" + label + "</option>";
+    }).join("");
+    aktif.forEach(p => {
+      PAKET_SESI[p.Nama] = parseInt(String(p.Per||"").replace(/[^0-9]/g,"")) || 0;
+      PAKET_EXP_BULAN[p.Nama] = p.Exp || "";
+    });
+  } catch(e) { console.warn("loadPaketOptions:", e.message); }
+}
+
+async function loadMembers() {
+  try {
+    const res = await apiGet({ action: 'getMembers' });
+    allMembers = (res && res.ok && Array.isArray(res.data)) ? res.data : Array.isArray(res) ? res : [];
+    updateMemberStats();
+    renderMembers();
+  } catch(e) {
+    toast('Gagal memuat member: ' + e.message, 'error');
+  }
+}
+
+function updateMemberStats() {
+  const today = todayISO();
+  const aktif  = allMembers.filter(m => m['Status'] === 'Aktif' && normExp(m['Tgl Expired']) >= today && Number(m['Sisa Sesi']||0) > 0);
+  const expiring = allMembers.filter(m => {
+    const exp = normExp(m['Tgl Expired']);
+    if (!exp) return false;
+    const daysLeft = Math.ceil((new Date(exp) - new Date(today)) / 86400000);
+    return daysLeft >= 0 && daysLeft <= 7 && Number(m['Sisa Sesi']||0) > 0;
+  });
+  document.getElementById('stat-member-total').textContent = allMembers.length;
+  document.getElementById('stat-member-aktif').textContent = aktif.length;
+  document.getElementById('stat-member-exp').textContent   = expiring.length;
+  const badge = document.getElementById('badge-expiring');
+  if (badge) badge.style.display = expiring.length > 0 ? '' : 'none';
+}
+
+function renderMembers() {
+  const fSearch = (document.getElementById('filter-member').value || '').toLowerCase();
+  const fStatus = document.getElementById('filter-member-status').value;
+  const today   = todayISO();
+
+  let rows = allMembers.filter(m => {
+    if (fSearch) {
+      const hay = ((m['Nama']||'') + (m['No HP']||'')).toLowerCase();
+      if (!hay.includes(fSearch)) return false;
+    }
+    if (fStatus) {
+      const sisa = Number(m['Sisa Sesi']||0);
+      const exp  = m['Tgl Expired'] || '';
+      if (fStatus === 'Aktif'   && !(sisa > 0 && exp >= today)) return false;
+      if (fStatus === 'Expired' && !(exp && exp < today)) return false;
+      if (fStatus === 'Habis'   && sisa > 0) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById('member-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><p>Tidak ada member.</p></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(m => {
+    const sisa  = Number(m['Sisa Sesi'] || 0);
+    const expRaw  = m['Tgl Expired'] || '-';
+    const today2  = todayISO();
+    const expNorm = normExp(expRaw);
+    const exp     = expNorm || expRaw;
+    const expLabel = fmtTgl(expRaw);
+    const daysLeft = exp !== '-' ? Math.ceil((new Date(exp) - new Date(today2)) / 86400000) : 999;
+    const isExp  = exp !== '-' && exp < today2;
+    const isWarn = !isExp && daysLeft <= 7;
+    const status = isExp || sisa <= 0 ? 'Expired/Habis' : 'Aktif';
+    const badgeCls = isExp || sisa <= 0 ? 'badge-cancelled' : isWarn ? 'badge-pending' : 'badge-confirmed';
+    const id = m['ID'] || '';
+    const waNum = toWaNum(m['No HP']);
+
+    return '<tr>'
+      + '<td class="td-name">' + (m['Nama']||'') + '</td>'
+      + '<td><a href="https://wa.me/' + waNum + '" target="_blank" style="color:var(--sage);text-decoration:none;font-size:12px;">' + (m['No HP']||'') + '</a></td>'
+      + '<td>' + (m['Tipe Paket']||'-') + '</td>'
+      + '<td style="text-align:center;"><b style="font-size:18px;font-family:var(--f-display);color:' + (sisa<=0?'var(--red)':sisa<=2?'#c9a24c':'var(--sage)') + ';">' + sisa + '</b></td>'
+      + '<td style="font-size:13px;font-weight:500;color:' + (isExp?'var(--red)':isWarn?'#c9a24c':'var(--ink)') + ';">' + expLabel + (isWarn&&!isExp?'<br><span style="font-size:11px;">'+daysLeft+' hari lagi</span>':isExp?'<br><span style="font-size:11px;">Expired</span>':'') + '</td>'
+      + '<td><span class="badge ' + badgeCls + '"><span class="badge-dot"></span>' + status + '</span></td>'
+      + '<td><div class="row-actions">'
+      + '<button class="btn btn-primary btn-sm" onclick="showCredit(' + JSON.stringify(id) + ')">Sesi</button>'
+      + '<button class="btn btn-ghost btn-sm" onclick="showEditMember(' + JSON.stringify(id) + ')">Edit</button>'
+      + '</div></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function showAddMember() {
+  loadPaketOptions();
+  document.getElementById('member-modal-title').textContent = 'Tambah Member Baru';
+  document.getElementById('member-id').value = '';
+  document.getElementById('member-nama').value = '';
+  document.getElementById('member-hp').value = '';
+  var hpInfo = document.getElementById('member-hp-info');
+  if (hpInfo) hpInfo.style.display = 'none';
+  document.getElementById('member-email').value = '';
+  document.getElementById('member-paket').value = 'Credit 5';
+  document.getElementById('member-sesi').value = '5';
+  document.getElementById('member-catatan').value = '';
+  document.getElementById('member-mulai').value = todayISO();
+  onPaketChange(); // set sesi & expired sesuai paket terpilih
+  document.getElementById('member-modal').style.display = 'flex';
+}
+
+function showEditMember(id) {
+  const m = allMembers.find(x => String(x['ID']) === String(id));
+  if (!m) return;
+  document.getElementById('member-modal-title').textContent = 'Edit Member';
+  document.getElementById('member-id').value = id;
+  document.getElementById('member-nama').value = m['Nama'] || '';
+  document.getElementById('member-hp').value = m['No HP'] || '';
+  document.getElementById('member-email').value = m['Email'] || '';
+  document.getElementById('member-paket').value = m['Tipe Paket'] || 'Credit 5';
+  document.getElementById('member-sesi').value = m['Sisa Sesi'] || 0;
+  document.getElementById('member-catatan').value = m['Catatan'] || '';
+  document.getElementById('member-mulai').value = m['Tgl Mulai'] || todayISO();
+  document.getElementById('member-expired').value = m['Tgl Expired'] || '';
+  document.getElementById('member-modal').style.display = 'flex';
+}
+
+// PATOKAN: 1 minggu = 7 hari, 2 minggu = 14 hari, 1 bulan = 30 hari
+function hitungExpAdmin(tglMulai, expRaw) {
+  var s      = String(expRaw || '').trim().toLowerCase();
+  var expNum = parseInt(s) || 1;
+  var parts  = String(tglMulai).split('-');
+  var base   = (parts.length === 3)
+    ? new Date(Date.UTC(Number(parts[0]), Number(parts[1])-1, Number(parts[2]), 4, 0, 0))
+    : new Date();
+  if      (s.indexOf('minggu') >= 0) base.setDate(base.getDate() + expNum * 7);
+  else if (s.indexOf('bulan')  >= 0) base.setDate(base.getDate() + expNum * 30);
+  else if (s.indexOf('hari')   >= 0) base.setDate(base.getDate() + expNum);
+  else                                base.setDate(base.getDate() + expNum);
+  return base.getUTCFullYear() + '-'
+    + String(base.getUTCMonth()+1).padStart(2,'0') + '-'
+    + String(base.getUTCDate()).padStart(2,'0');
+}
+
+function onPaketChange() {
+  const paket  = document.getElementById('member-paket').value;
+  const sesi   = PAKET_SESI[paket] || 0;
+  const expRaw = PAKET_EXP_BULAN[paket] || '';
+  document.getElementById('member-sesi').value = sesi;
+  if (expRaw) {
+    const tglMulai = document.getElementById('member-mulai').value || todayISO();
+    document.getElementById('member-expired').value = hitungExpAdmin(tglMulai, expRaw);
+  }
+}
+
+// Cek duplikat HP saat input - live feedback
+function checkDuplicateHP(val) {
+  const id    = document.getElementById('member-id').value; // kosong = tambah baru
+  const hp    = String(val).replace(/[^0-9]/g,'');
+  const info  = document.getElementById('member-hp-info');
+  if (!info) return;
+  if (hp.length < 8) { info.style.display='none'; return; }
+
+  // Normalize: buang awalan 0 atau 62 untuk perbandingan
+  const hpNorm = hp.replace(/^(62|0)/, '');
+
+  // Cari di allMembers (sudah ter-load)
+  const existing = allMembers.find(function(m) {
+    const mHp = String(m['No HP']||'').replace(/[^0-9]/g,'').replace(/^(62|0)/,'');
+    return mHp === hpNorm && String(m['ID']||'') !== String(id);
+  });
+
+  if (existing) {
+    const sisa   = Number(existing['Sisa Sesi']||0);
+    const expRaw = existing['Tgl Expired'] || '-';
+    info.style.display = 'block';
+    info.style.color   = '#b85040';
+    info.innerHTML = '⚠️ Nomor ini sudah terdaftar sebagai member: <b>' + (existing['Nama']||'') + '</b>'
+      + ' &bull; Paket: ' + (existing['Tipe Paket']||'-')
+      + ' &bull; Sisa: <b>' + sisa + ' sesi</b>'
+      + ' &bull; Exp: ' + expRaw
+      + '<br><span style="color:#6b6b60;">Gunakan tombol <b>Edit</b> pada member tersebut untuk memperbarui data.</span>';
+  } else {
+    info.style.display = 'block';
+    info.style.color   = 'var(--sage)';
+    info.innerHTML     = '✓ Nomor belum terdaftar';
+    // Auto-fill nama jika kosong dan ada di reservasi
+    setTimeout(function(){ info.style.display='none'; }, 2000);
+  }
+}
+
+async function saveMember() {
+  const id    = document.getElementById('member-id').value;
+  const nama  = document.getElementById('member-nama').value.trim();
+  const hp    = document.getElementById('member-hp').value.replace(/[^0-9]/g,'');
+  const email = document.getElementById('member-email').value.trim();
+  const paket = document.getElementById('member-paket').value;
+  const sesi  = document.getElementById('member-sesi').value;
+  const mulai = document.getElementById('member-mulai').value;
+  const exp   = document.getElementById('member-expired').value;
+  const cat   = document.getElementById('member-catatan').value.trim();
+
+  if (!nama || hp.length < 8) { toast('Nama dan HP wajib diisi.', 'error'); return; }
+
+  // Cek duplikat HP hanya saat tambah baru (bukan edit)
+  if (!id) {
+    const hpNorm = hp.replace(/^(62|0)/, '');
+    const dup = allMembers.find(function(m) {
+      return String(m['No HP']||'').replace(/[^0-9]/g,'').replace(/^(62|0)/,'') === hpNorm;
+    });
+    if (dup) {
+      toast('Nomor ' + hp + ' sudah terdaftar atas nama "' + (dup['Nama']||'') + '". Gunakan tombol Edit untuk memperbarui.', 'error');
+      return;
+    }
+  }
+
+  const action = id ? 'updateMember' : 'addMember';
+  try {
+    const res = await apiGet({ action, id, nama, noHP:hp, email, tipePaket:paket,
+      sisaSesi:sesi, tglMulai:mulai, tglExpired:exp, catatan:cat, status:'Aktif' });
+    if (res && res.ok) {
+      toast(id ? 'Member diperbarui!' : 'Member ditambahkan!', 'success');
+      closeModal('member-modal');
+      loadMembers();
+    } else {
+      toast((res&&res.msg)||'Gagal simpan.', 'error');
+    }
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+function showCredit(id) {
+  const m = allMembers.find(x => String(x['ID']) === String(id));
+  if (!m) return;
+  document.getElementById('credit-member-id').value = id;
+  document.getElementById('credit-modal-title').textContent = 'Update Sesi — ' + (m['Nama']||'');
+  document.getElementById('credit-member-info').innerHTML =
+    '<b>' + (m['Nama']||'') + '</b> &bull; ' + (m['Tipe Paket']||'') +
+    ' &bull; Sisa: <b style="color:var(--sage);">' + (m['Sisa Sesi']||0) + ' sesi</b>' +
+    ' &bull; Exp: <b>' + fmtTgl(m['Tgl Expired']||'') + '</b>';
+  document.getElementById('credit-action').value = 'add';
+  document.getElementById('credit-jumlah').value = '1';
+  document.getElementById('credit-expired').value = '';
+  document.getElementById('credit-keterangan').value = '';
+  document.getElementById('credit-modal').style.display = 'flex';
+}
+
+async function saveCredit() {
+  const id      = document.getElementById('credit-member-id').value;
+  const action2 = document.getElementById('credit-action').value;
+  const jumlah  = Number(document.getElementById('credit-jumlah').value);
+  const exp     = document.getElementById('credit-expired').value;
+  const ket     = document.getElementById('credit-keterangan').value;
+  const m       = allMembers.find(x => String(x['ID']) === String(id));
+  if (!m) return;
+
+  let newSesi = Number(m['Sisa Sesi'] || 0);
+  if (action2 === 'add') newSesi += jumlah;
+  else if (action2 === 'use') newSesi = Math.max(0, newSesi - jumlah);
+  else newSesi = jumlah;
+
+  try {
+    const res = await apiGet({
+      action: 'updateMember', id,
+      sisaSesi: newSesi,
+      tglExpired: exp || m['Tgl Expired'] || '',
+      catatan: ket ? '[' + ket + '] ' + (m['Catatan']||'') : m['Catatan']||'',
+      nama: m['Nama'], noHP: m['No HP'], email: m['Email']||'',
+      tipePaket: m['Tipe Paket']||'', tglMulai: m['Tgl Mulai']||'',
+      status: newSesi > 0 ? 'Aktif' : 'Habis',
+    });
+    if (res && res.ok) {
+      toast('Sesi diperbarui! Sisa: ' + newSesi + ' sesi.', 'success');
+      closeModal('credit-modal');
+      loadMembers();
+    } else {
+      toast((res&&res.msg)||'Gagal.', 'error');
+    }
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+var allPricing = [];
+
+async function loadPricing() {
+  try {
+    const res = await apiGet({ action: 'getPricing' });
+    allPricing = (res && res.ok && Array.isArray(res.data)) ? res.data : [];
+    renderPricingAdmin();
+  } catch(e) {
+    document.getElementById('pricing-content').innerHTML = '<div class="empty"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+function renderPricingAdmin() {
+  const el = document.getElementById('pricing-content');
+  if (!el) return;
+  if (!allPricing.length) {
+    el.innerHTML = '<div class="empty"><p>Belum ada data harga. Klik "+ Tambah Kelas/Promo".</p></div>';
+    return;
+  }
+  el.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px;">'
+    + allPricing.map(p => {
+      const aktif = p.Aktif === true || p.Aktif === 'TRUE';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);flex-wrap:wrap;gap:10px;opacity:' + (aktif?'1':'0.5') + ';">'
+        + '<div style="display:flex;align-items:center;gap:14px;">'
+        + '<div>'
+        + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--ink-dim);letter-spacing:.06em;">' + (p.Badge||p.Tipe||'') + '</div>'
+        + '<div style="font-weight:600;font-size:15px;">' + p.Nama + '</div>'
+        + '<div style="font-size:13px;color:var(--ink-dim);">' + p.Deskripsi + (p.Exp?' | exp '+p.Exp:'') + '</div>'
+        + '</div></div>'
+        + '<div style="display:flex;align-items:center;gap:16px;">'
+        + '<div style="text-align:right;">'
+        + '<div style="font-family:var(--f-display);font-size:22px;font-weight:600;color:var(--sage);">Rp ' + Number(p.Harga).toLocaleString('id-ID') + '</div>'
+        + '<div style="font-size:12px;color:var(--ink-dim);">/' + p.Per + '</div>'
+        + '</div>'
+        + '<div style="display:flex;gap:6px;">'
+        + '<button class="btn btn-ghost btn-sm" onclick="showEditPricing(' + JSON.stringify(p.ID) + ')">Edit</button>'
+        + '<button class="btn ' + (aktif?'btn-danger':'btn-primary') + ' btn-sm" onclick="togglePricing(' + JSON.stringify(p.ID) + ',' + !aktif + ')">' + (aktif?'Nonaktif':'Aktifkan') + '</button>'
+        + '<button class="btn btn-ghost btn-sm" onclick="deletePricing(' + JSON.stringify(p.ID) + ')" style="color:var(--red);">Hapus</button>'
+        + '</div></div></div>';
+    }).join('')
+    + '</div>';
+}
+
+function showAddPricing() {
+  document.getElementById('pricing-modal-title').textContent = 'Tambah Kelas/Promo';
+  document.getElementById('pricing-id').value = '';
+  document.getElementById('pricing-nama').value = '';
+  document.getElementById('pricing-harga').value = '';
+  document.getElementById('pricing-per').value = 'sesi';
+  document.getElementById('pricing-desc').value = '';
+  document.getElementById('pricing-badge').value = '';
+  document.getElementById('pricing-sesi').value = '';
+  document.getElementById('pricing-harga-credit').value = '';
+  document.getElementById('pricing-badge-credit').value = '';
+  document.getElementById('pricing-desc-credit').value = '';
+  document.getElementById('pricing-exp-sel').value = '1 bulan';
+  document.getElementById('credit-per-sesi').textContent = '';
+  setPricingTipe('regular');
+  document.getElementById('pricing-modal').style.display = 'flex';
+}
+
+function showEditPricing(id) {
+  const p = allPricing.find(x => String(x.ID) === String(id));
+  if (!p) return;
+  document.getElementById('pricing-modal-title').textContent = 'Edit Kelas/Promo';
+  document.getElementById('pricing-id').value = p.ID;
+  const tipe = p.Tipe || 'regular';
+  setPricingTipe(tipe);
+  if (tipe === 'credit') {
+    // Parse jumlah sesi dari field Per (misal "5 sesi" -> 5)
+    const sesiNum = parseInt((p.Per||'').replace(/[^0-9]/g,'')) || '';
+    document.getElementById('pricing-sesi').value = sesiNum;
+    document.getElementById('pricing-harga-credit').value = p.Harga || '';
+    document.getElementById('pricing-badge-credit').value = p.Badge || '';
+    document.getElementById('pricing-desc-credit').value = p.Deskripsi || '';
+    document.getElementById('pricing-exp-sel').value = p.Exp || '1 bulan';
+    updateCreditLabel();
+  } else {
+    document.getElementById('pricing-nama').value = p.Nama || '';
+    document.getElementById('pricing-harga').value = p.Harga || '';
+    document.getElementById('pricing-per').value = p.Per || 'sesi';
+    document.getElementById('pricing-desc').value = p.Deskripsi || '';
+    document.getElementById('pricing-badge').value = p.Badge || '';
+  }
+  document.getElementById('pricing-modal').style.display = 'flex';
+}
+
+async function savePricing() {
+  const id   = document.getElementById('pricing-id').value;
+  const tipe = document.getElementById('pricing-tipe').value;
+  let nama, harga, per, desc, badge, exp;
+
+  if (tipe === 'credit') {
+    const sesi = document.getElementById('pricing-sesi').value;
+    if (!sesi || !document.getElementById('pricing-harga-credit').value) {
+      toast('Jumlah sesi dan harga wajib diisi.', 'error'); return;
+    }
+    nama  = 'Credit ' + sesi + ' Sesi';
+    harga = document.getElementById('pricing-harga-credit').value;
+    per   = sesi + ' sesi';
+    desc  = document.getElementById('pricing-desc-credit').value.trim() || ('Paket ' + sesi + ' sesi Reformer Pilates');
+    badge = document.getElementById('pricing-badge-credit').value.trim();
+    exp   = document.getElementById('pricing-exp-sel').value;
+  } else {
+    nama  = document.getElementById('pricing-nama').value.trim();
+    harga = document.getElementById('pricing-harga').value;
+    per   = document.getElementById('pricing-per').value;
+    desc  = document.getElementById('pricing-desc').value.trim();
+    badge = document.getElementById('pricing-badge').value.trim();
+    exp   = '';
+    if (!nama || !harga) { toast('Nama dan harga wajib diisi.', 'error'); return; }
+  }
+
+  const action = id ? 'updatePricing' : 'addPricing';
+  try {
+    const res = await apiGet({ action, id, nama, harga, per, deskripsi:desc, tipe, badge, exp, aktif:true });
+    if (res && res.ok) {
+      toast(id ? 'Harga diperbarui!' : 'Ditambahkan!', 'success');
+      closeModal('pricing-modal');
+      loadPricing();
+    } else toast((res&&res.msg)||'Gagal simpan.', 'error');
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+async function togglePricing(id, aktif) {
+  try {
+    const res = await apiGet({ action:'updatePricing', id, aktif:String(aktif) });
+    if (res && res.ok) { toast('Status diperbarui!', 'success'); loadPricing(); }
+    else toast((res&&res.msg)||'Gagal.', 'error');
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+// Pricing modal helpers
+function setPricingTipe(tipe) {
+  document.getElementById('pricing-tipe').value = tipe;
+  ['regular','promo','private','credit'].forEach(function(t) {
+    var btn = document.getElementById('tipe-btn-'+t);
+    if (btn) {
+      btn.className = t === tipe
+        ? 'btn btn-primary btn-sm'
+        : 'btn btn-ghost btn-sm';
+      btn.style.flex = '1';
+      btn.style.justifyContent = 'center';
+    }
+  });
+  document.getElementById('pricing-fields-regular').style.display = tipe === 'credit' ? 'none' : '';
+  document.getElementById('pricing-fields-credit').style.display  = tipe === 'credit' ? '' : 'none';
+}
+
+function updateCreditLabel() {
+  var sesi  = Number(document.getElementById('pricing-sesi').value) || 0;
+  var harga = Number(document.getElementById('pricing-harga-credit').value) || 0;
+  var el    = document.getElementById('credit-per-sesi');
+  if (el && sesi > 0 && harga > 0) {
+    el.textContent = 'Rp ' + Math.round(harga/sesi).toLocaleString('id-ID') + '/sesi';
+  } else if (el) {
+    el.textContent = '';
+  }
+}
+
+// Set today on schedule picker
+document.getElementById('schedule-date-picker').value = todayISO();
+document.getElementById('m-tanggal').min = todayISO();
+</script>
+</body>
+</html>
